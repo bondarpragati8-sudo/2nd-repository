@@ -1,0 +1,45 @@
+-- ===================================================================
+-- Description: Simple E-Commerce Database Sample Project
+-- Target Database: MySQL / PostgreSQL / SQLite
+-- Purpose: Portfolio upload for GitHub
+-- ===================================================================
+
+-- 1. Create Tables
+CREATE TABLE users (
+    user_id INT PRIMARY KEY AUTO_INCREMENT,
+    username VARCHAR(50) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE orders (
+    order_id INT PRIMARY KEY AUTO_INCREMENT,
+    user_id INT,
+    product_name VARCHAR(100) NOT NULL,
+    price DECIMAL(10, 2) NOT NULL,
+    order_date DATE,
+    FOREIGN KEY (user_id) REFERENCES users(user_id)
+);
+
+-- 2. Insert Dummy Data
+INSERT INTO users (username, email) VALUES 
+('alice_smith', 'alice@example.com'),
+('bob_jones', 'bob@example.com'),
+('charlie_brown', 'charlie@example.com');
+
+INSERT INTO orders (user_id, product_name, price, order_date) VALUES 
+(1, 'Wireless Mouse', 25.50, '2026-06-01'),
+(1, 'Mechanical Keyboard', 89.99, '2026-06-03'),
+(2, '27-Inch Monitor', 249.99, '2026-06-05'),
+(3, 'USB-C Cable', 12.00, '2026-06-10');
+
+-- 3. Query Data (Example Analysis)
+-- Find the total amount spent by each user
+SELECT 
+    u.username,
+    COUNT(o.order_id) AS total_orders,
+    SUM(o.price) AS total_spent
+FROM users u
+LEFT JOIN orders o ON u.user_id = o.user_id
+GROUP BY u.user_id, u.username
+ORDER BY total_spent DESC;
